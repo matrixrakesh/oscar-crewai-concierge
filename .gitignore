@@ -1,0 +1,42 @@
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+*.pem
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Django / SQLite / Media / Search Index
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+db.sqlite3
+oscar-store/media/
+oscar-store/staticfiles/
+oscar-store/whoosh_index/
+
+# CrewAI local storage / memory caches
+.crewai/
+storage/
+*.lance/
+
+# Logs, temp, OS & editor files
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

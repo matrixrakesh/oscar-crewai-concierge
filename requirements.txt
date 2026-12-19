@@ -1,0 +1,9 @@
+django-oscar[sorl-thumbnail]
+django-oscar-api
+django-oscar-accounts
+pycountry
+whoosh
+crewai
+langchain
+langchain-community
+python-dotenv

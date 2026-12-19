@@ -1,0 +1,304 @@
+<style>
+  #oscar-concierge-launcher {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 9998;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #111827 0%, #2563eb 100%);
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(17, 24, 39, 0.28);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+  #oscar-concierge-launcher:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px rgba(17, 24, 39, 0.34);
+  }
+  #oscar-concierge-panel {
+    position: fixed;
+    right: 24px;
+    bottom: 84px;
+    z-index: 9999;
+    width: min(370px, calc(100vw - 32px));
+    height: min(520px, calc(100vh - 120px));
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.24);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  #oscar-concierge-panel.is-open {
+    display: flex;
+  }
+  .oc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: linear-gradient(135deg, #111827 0%, #1d4ed8 100%);
+    color: #fff;
+  }
+  .oc-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .oc-subtitle {
+    margin: 2px 0 0;
+    font-size: 11px;
+    opacity: 0.85;
+  }
+  .oc-close {
+    border: none;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+  }
+  .oc-close:hover { background: rgba(255, 255, 255, 0.28); }
+  .oc-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .oc-msg {
+    max-width: 86%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .oc-msg-bot {
+    align-self: flex-start;
+    background: #fff;
+    color: #111827;
+    border: 1px solid #e2e8f0;
+    border-bottom-left-radius: 4px;
+  }
+  .oc-msg-user {
+    align-self: flex-end;
+    background: #2563eb;
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .oc-msg-warn {
+    align-self: flex-start;
+    background: #fffbeb;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+  }
+  .oc-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 14px 4px;
+    background: #f8fafc;
+    border-top: 1px solid #e5e7eb;
+  }
+  .oc-chip {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .oc-chip:hover {
+    border-color: #2563eb;
+    color: #2563eb;
+  }
+  .oc-basket-bar {
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 14px;
+    background: #eff6ff;
+    color: #1e40af;
+    font-size: 12px;
+    border-top: 1px solid #dbeafe;
+  }
+  .oc-basket-bar.visible { display: flex; }
+  .oc-basket-bar a { color: #1d4ed8; font-weight: 600; text-decoration: none; }
+  .oc-form {
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #fff;
+    border-top: 1px solid #e5e7eb;
+  }
+  .oc-input {
+    flex: 1;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 13px;
+    outline: none;
+  }
+  .oc-input:focus { border-color: #2563eb; }
+  .oc-send {
+    border: none;
+    border-radius: 10px;
+    padding: 9px 14px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .oc-send:disabled { opacity: 0.55; cursor: not-allowed; }
+</style>
+
+<button id="oscar-concierge-launcher" type="button" aria-expanded="false" aria-controls="oscar-concierge-panel">
+  <span aria-hidden="true">💬</span>
+  <span>AI Concierge</span>
+</button>
+
+<section id="oscar-concierge-panel" role="dialog" aria-label="Oscar AI Concierge Chat">
+  <header class="oc-header">
+    <div>
+      <h3 class="oc-title">Oscar AI Concierge</h3>
+      <p class="oc-subtitle">CrewAI · Catalog, Orders &amp; Store Credit</p>
+    </div>
+    <button type="button" class="oc-close" id="oscar-concierge-close" aria-label="Close chat">&times;</button>
+  </header>
+
+  <div class="oc-messages" id="oscar-concierge-messages">
+    <div class="oc-msg oc-msg-bot">Hi! I'm your Oscar shopping concierge. Ask me about products, stock, adding items to your basket, discounts, or tracking an order like #100002.</div>
+  </div>
+
+  <div class="oc-basket-bar" id="oscar-concierge-basket-bar">
+    <span id="oscar-concierge-basket-count">Basket updated</span>
+    <a href="/basket/">View Basket →</a>
+  </div>
+
+  <div class="oc-chips" id="oscar-concierge-chips">
+    <button type="button" class="oc-chip" data-msg="Do you have trail running shoes in US 10?">Trail shoes in US 10?</button>
+    <button type="button" class="oc-chip" data-msg="Check order #100002">Check order #100002</button>
+    <button type="button" class="oc-chip" data-msg="Add AeroStride US 10 to my basket">Add shoes to basket</button>
+  </div>
+
+  <form class="oc-form" id="oscar-concierge-form">
+    {% csrf_token %}
+    <input
+      type="text"
+      id="oscar-concierge-input"
+      class="oc-input"
+      placeholder="Ask about products, orders, or discounts..."
+      autocomplete="off"
+      required
+    />
+    <button type="submit" id="oscar-concierge-send" class="oc-send">Send</button>
+  </form>
+</section>
+
+<script>
+(function () {
+  const launcher = document.getElementById("oscar-concierge-launcher");
+  const panel = document.getElementById("oscar-concierge-panel");
+  const closeBtn = document.getElementById("oscar-concierge-close");
+  const messagesEl = document.getElementById("oscar-concierge-messages");
+  const form = document.getElementById("oscar-concierge-form");
+  const input = document.getElementById("oscar-concierge-input");
+  const sendBtn = document.getElementById("oscar-concierge-send");
+  const basketBar = document.getElementById("oscar-concierge-basket-bar");
+  const basketCount = document.getElementById("oscar-concierge-basket-count");
+
+  function getCsrfToken() {
+    const field = form.querySelector('[name="csrfmiddlewaretoken"]');
+    if (field && field.value) return field.value;
+    const match = document.cookie.match(/(^| )csrftoken=([^;]+)/);
+    return match ? decodeURIComponent(match[2]) : "";
+  }
+
+  function appendMessage(text, kind) {
+    const div = document.createElement("div");
+    div.className = "oc-msg " + kind;
+    div.textContent = text;
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return div;
+  }
+
+  function togglePanel(forceOpen) {
+    const open = typeof forceOpen === "boolean" ? forceOpen : !panel.classList.contains("is-open");
+    panel.classList.toggle("is-open", open);
+    launcher.setAttribute("aria-expanded", String(open));
+    if (open) setTimeout(() => input.focus(), 40);
+  }
+
+  launcher.addEventListener("click", () => togglePanel());
+  closeBtn.addEventListener("click", () => togglePanel(false));
+
+  document.getElementById("oscar-concierge-chips").addEventListener("click", (e) => {
+    const btn = e.target.closest(".oc-chip");
+    if (!btn) return;
+    input.value = btn.dataset.msg || "";
+    form.dispatchEvent(new Event("submit", { cancelable: true }));
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const message = input.value.trim();
+    if (!message) return;
+
+    appendMessage(message, "oc-msg-user");
+    input.value = "";
+    sendBtn.disabled = true;
+    const typingEl = appendMessage("Thinking with CrewAI agents...", "oc-msg-bot");
+
+    try {
+      const res = await fetch("/concierge/chat/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": getCsrfToken(),
+        },
+        body: JSON.stringify({ message }),
+      });
+      const data = await res.json();
+      typingEl.remove();
+
+      if (!res.ok) {
+        appendMessage(data.error || "Something went wrong.", data.needs_api_key ? "oc-msg-warn" : "oc-msg-bot");
+        return;
+      }
+
+      appendMessage(data.reply || "Done!", "oc-msg-bot");
+      if (typeof data.basket_lines === "number" && data.basket_lines > 0) {
+        basketCount.textContent = "Basket: " + data.basket_lines + " item(s)";
+        basketBar.classList.add("visible");
+      }
+    } catch (err) {
+      typingEl.remove();
+      appendMessage("Unable to reach concierge endpoint: " + err.message, "oc-msg-warn");
+    } finally {
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  });
+})();
+</script>
