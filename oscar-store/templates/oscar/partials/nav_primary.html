@@ -1,0 +1,363 @@
+{% load currency_filters %}
+{% load category_tags %}
+{% load i18n %}
+
+<style>
+  .oc-nav-shell {
+    position: relative;
+    background: #231f20;
+    border-radius: 8px 8px 0 0;
+    box-shadow: 0 8px 22px rgba(28, 25, 23, 0.22);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .oc-nav-shell .navbar {
+    padding: 0;
+    position: static;
+  }
+  .oc-nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 12px;
+  }
+  .oc-nav-list {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 2px;
+  }
+  .oc-nav-item {
+    position: static;
+  }
+  .oc-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 11px 14px;
+    color: #f5f2ee !important;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    text-decoration: none !important;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .oc-nav-link:hover,
+  .oc-nav-item:focus-within > .oc-nav-link {
+    color: #e5d4c0 !important;
+    background: rgba(255, 255, 255, 0.06);
+    border-bottom-color: #d6c5b3;
+  }
+  .oc-nav-link--accent {
+    color: #ffffff !important;
+    background: #8c2345;
+    margin: 0 6px;
+    padding: 5px 13px;
+    border-radius: 999px;
+    border-bottom: none;
+    box-shadow: 0 2px 8px rgba(140, 35, 69, 0.42);
+  }
+  .oc-nav-link--accent:hover {
+    color: #ffffff !important;
+    background: #a42a52;
+    border-bottom-color: transparent;
+  }
+  .oc-nav-link--cta {
+    color: #f5f2ee !important;
+    background: #3a3432;
+    border: 1px solid #6b635c;
+    margin: 0 4px;
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+  .oc-nav-link--cta:hover {
+    color: #1c1917 !important;
+    background: #e5d4c0;
+    border-color: #e5d4c0;
+    border-bottom-color: #e5d4c0;
+  }
+  .oc-mega-panel {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    z-index: 1040;
+    background: #ffffff;
+    border-top: 3px solid #8c2345;
+    border-bottom: 1px solid #cfc7bc;
+    border-radius: 0 0 8px 8px;
+    box-shadow: 0 22px 44px rgba(28, 25, 23, 0.22);
+    padding: 20px 24px;
+  }
+  @media (min-width: 992px) {
+    .oc-nav-item--has-mega:hover .oc-mega-panel,
+    .oc-nav-item--has-mega:focus-within .oc-mega-panel {
+      display: block;
+    }
+  }
+  .oc-mega-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .oc-mega-heading {
+    margin: 0 0 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8c2345;
+  }
+  .oc-mega-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .oc-mega-links li {
+    margin-bottom: 7px;
+  }
+  .oc-mega-links a {
+    color: #231f20;
+    font-size: 13px;
+    text-decoration: none;
+  }
+  .oc-mega-links a:hover {
+    color: #8c2345;
+    text-decoration: underline;
+  }
+  .oc-mega-card {
+    background: #f4f1ed;
+    border: 1px solid #dfd9d1;
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .oc-mega-card p {
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    color: #4a433e;
+    line-height: 1.45;
+  }
+  .oc-mega-btn {
+    display: inline-block;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 14px;
+    background: #231f20;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .oc-mega-btn:hover {
+    background: #8c2345;
+    color: #ffffff;
+  }
+  .oc-nav-search {
+    margin-left: auto;
+    padding: 5px 10px 5px 0;
+    min-width: 210px;
+  }
+  .oc-nav-search form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+  }
+  .oc-nav-search input[type="search"] {
+    height: 31px;
+    font-size: 12.5px;
+    border-radius: 999px;
+    padding: 0 13px;
+    border: 1px solid #57514d;
+    background: #332e2c;
+    color: #f5f2ee;
+  }
+  .oc-nav-search input[type="search"]::placeholder {
+    color: #b8b0a8;
+  }
+  .oc-nav-search .btn {
+    height: 31px;
+    border-radius: 999px;
+    padding: 0 13px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #d6c5b3;
+    border-color: #d6c5b3;
+    color: #1c1917;
+  }
+  .oc-nav-search .btn:hover {
+    background: #e5d4c0;
+    border-color: #e5d4c0;
+  }
+  .oc-mobile-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+  }
+  .oc-sub-strip {
+    background: #e0dad2;
+    border-top: 1px solid #cfc7bc;
+    border-bottom: 1px solid #c4bbb0;
+    border-radius: 0 0 8px 8px;
+    padding: 6px 14px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #2c2725;
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .oc-sub-strip span {
+    white-space: nowrap;
+  }
+  @media (max-width: 991.98px) {
+    .oc-nav-bar {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 8px 12px 12px;
+      gap: 8px;
+    }
+    .oc-nav-list {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+    }
+    .oc-nav-link {
+      width: 100%;
+      padding: 10px 4px;
+      border-bottom: 1px solid #3a3432;
+    }
+    .oc-nav-link--accent,
+    .oc-nav-link--cta {
+      margin: 4px 0;
+      justify-content: center;
+    }
+    .oc-nav-search {
+      margin-left: 0;
+      padding-right: 0;
+      width: 100%;
+    }
+    .oc-sub-strip {
+      gap: 10px;
+      font-size: 11px;
+    }
+  }
+</style>
+
+{% category_tree depth=2 as tree_categories %}
+
+<div class="oc-nav-shell">
+  <nav class="{% block nav_classes %}navbar navbar-expand-lg navbar-dark{% endblock %}" aria-label="Main store navigation">
+    <div class="oc-mobile-bar d-flex d-lg-none w-100">
+      {% block navbar_toggler %}
+      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      {% endblock %}
+
+      {% block navbar_basket %}
+      <a class="btn btn-outline-light btn-sm btn-cart" href="{% url 'basket:summary' %}">
+        <i class="fas fa-shopping-cart"></i>
+        {% trans "Basket" %}
+        {% if not request.basket.is_empty %}
+          {% if request.basket.is_tax_known %}
+            ({{ request.basket.total_incl_tax|currency:request.basket.currency }})
+          {% else %}
+            ({{ request.basket.total_excl_tax|currency:request.basket.currency }})
+          {% endif %}
+        {% endif %}
+      </a>
+      {% endblock %}
+    </div>
+
+    {% block navbar_collapse %}
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <div class="oc-nav-bar">
+        {% block nav %}
+        <ul class="oc-nav-list">
+          {% block nav_items %}
+          <li class="oc-nav-item">
+            <a class="oc-nav-link" href="{% url 'catalogue:index' %}">{% trans "Shop All" %}</a>
+          </li>
+
+          {% for tree_category in tree_categories %}
+          <li class="oc-nav-item oc-nav-item--has-mega">
+            <a class="oc-nav-link" href="{{ tree_category.get_absolute_url }}">{{ tree_category.name }}</a>
+            <div class="oc-mega-panel" role="region" aria-label="{{ tree_category.name }} menu">
+              <div class="oc-mega-grid">
+                <div>
+                  <h4 class="oc-mega-heading">Browse {{ tree_category.name }}</h4>
+                  <ul class="oc-mega-links">
+                    <li>
+                      <a href="{{ tree_category.get_absolute_url }}"><strong>All {{ tree_category.name }}</strong></a>
+                    </li>
+                    {% for child in tree_category.get_children %}
+                    <li><a href="{{ child.get_absolute_url }}">{{ child.name }}</a></li>
+                    {% empty %}
+                    <li><a href="{% url 'catalogue:index' %}">{% trans "Explore full catalogue" %}</a></li>
+                    <li><a href="{% url 'offer:list' %}">{% trans "Current offers" %}</a></li>
+                    {% endfor %}
+                  </ul>
+                </div>
+
+                <div>
+                  <h4 class="oc-mega-heading">{% trans "Regional Dispatch Hubs" %}</h4>
+                  <ul class="oc-mega-links">
+                    <li><a href="#" onclick="window.openOscarConcierge && window.openOscarConcierge('Do you have {{ tree_category.name }} in stock for pincode 141001?'); return false;">North India · Ludhiana (1–2 days)</a></li>
+                    <li><a href="#" onclick="window.openOscarConcierge && window.openOscarConcierge('Do you have {{ tree_category.name }} in stock for pincode 400001?'); return false;">West India · Mumbai (1–2 days)</a></li>
+                    <li><a href="#" onclick="window.openOscarConcierge && window.openOscarConcierge('Do you have {{ tree_category.name }} in stock for pincode 560001?'); return false;">South India · Bengaluru (1–2 days)</a></li>
+                  </ul>
+                </div>
+
+                <div class="oc-mega-card">
+                  <h4 class="oc-mega-heading">{% trans "AI Concierge" %}</h4>
+                  <p>Ask about sizing, live stock, pincode delivery speed, or add {{ tree_category.name }} items straight to your basket.</p>
+                  <button type="button" class="oc-mega-btn" onclick="window.openOscarConcierge && window.openOscarConcierge('Show me available {{ tree_category.name }} products');">
+                    Ask about {{ tree_category.name }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </li>
+          {% endfor %}
+
+          <li class="oc-nav-item">
+            <a class="oc-nav-link oc-nav-link--accent" href="{% url 'offer:list' %}">{% trans "Offers" %}</a>
+          </li>
+
+          <li class="oc-nav-item">
+            <a class="oc-nav-link oc-nav-link--cta" href="#" onclick="window.openOscarConcierge && window.openOscarConcierge('Track order #100004'); return false;">{% trans "Track Order" %}</a>
+          </li>
+          {% endblock %}
+        </ul>
+        {% endblock %}
+
+        {% block nav_extra %}
+        <div class="oc-nav-search">
+          {% include "oscar/partials/search.html" %}
+        </div>
+        {% endblock %}
+      </div>
+    </div>
+    {% endblock %}
+  </nav>
+
+  <div class="oc-sub-strip">
+    <span>Fast Dispatch: Ludhiana · Mumbai · Bengaluru</span>
+    <span>Secure Sandbox Checkout &amp; Store Credit</span>
+    <span>Live AI Concierge for Stock, Cart &amp; Tracking</span>
+  </div>
+</div>

@@ -1,0 +1,53 @@
+<div class="col-sm-6 d-flex align-items-center py-0">
+  <a href="{{ homepage_url }}" class="oc-brand-link d-inline-flex align-items-center text-decoration-none">
+    {% block brand_title %}
+      <svg class="oc-brand-logo" width="38" height="38" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="ocLogoGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1c1917" />
+            <stop offset="100%" stop-color="#8c2345" />
+          </linearGradient>
+        </defs>
+        <rect width="48" height="48" rx="10" fill="url(#ocLogoGrad)" />
+        <path d="M16 19.5C16 15.3579 19.5817 12 24 12C28.4183 12 32 15.3579 32 19.5" stroke="#f5f0ea" stroke-width="2.6" stroke-linecap="round" />
+        <path d="M12.5 19.5H35.5L33.5 34.5C33.3 36 32.1 37 30.6 37H17.4C15.9 37 14.7 36 14.5 34.5L12.5 19.5Z" fill="rgba(255,255,255,0.14)" stroke="#f5f0ea" stroke-width="2.2" stroke-linejoin="round" />
+        <circle cx="24" cy="27.5" r="2.8" fill="#d6c5b3" />
+      </svg>
+      <span class="oc-brand-text">
+        <span class="oc-brand-name">{{ shop_name }}</span>
+        <span class="oc-brand-tagline">{{ shop_tagline }}</span>
+      </span>
+    {% endblock %}
+  </a>
+</div>
+
+<style>
+  .oc-brand-link {
+    gap: 10px;
+    padding: 2px 0;
+  }
+  .oc-brand-logo {
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(28, 25, 23, 0.24);
+    border-radius: 10px;
+  }
+  .oc-brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+  .oc-brand-name {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #1c1917;
+  }
+  .oc-brand-tagline {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #8c2345;
+    margin-top: 2px;
+  }
+</style>

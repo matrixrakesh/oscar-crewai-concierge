@@ -36,7 +36,8 @@ Notice the **explicit split**:
 ## ✨ Key Modules & Capabilities
 
 1. **Multi-Warehouse Pincode Routing (`Catalog_Specialist`):** Maps pincodes across **North India (`North_India_Hub_Ludhiana`, `1`/`2`)**, **West India (`West_India_Hub_Mumbai`, `3`/`4`)**, and **South India (`South_India_Hub_Bengaluru`, `5`/`6`)** via Oscar `Partner` + `StockRecord`, returning local (`1–2 days`) vs. inter-warehouse transfer (`4–6 days`) ETAs and adding in-stock items directly to the shopper's active basket.
-2. **Storefront Widget, Headless API & Sandbox Checkout (`Retention_Specialist`):**
+2. **Storefront UI, Widget, Headless API & Sandbox Checkout (`Retention_Specialist`):**
+   - Custom **wide (`1480px`) charcoal / warm-stone / berry-plum storefront theme** with a compact SVG logo header, inline mini-basket, and 3-column **department mega-menu** (`templates/oscar/layout.html`, `partials/brand.html`, `partials/mini_basket.html`, `partials/nav_primary.html`) linking directly to regional dispatch checks and **Track Order** in chat.
    - Floating bottom-right chat widget (`templates/oscar/partials/concierge_widget.html`) with CSRF token handling, `X-Request-ID` tracing, per-IP/session rate limiting, and **live AJAX `.basket-mini` / `/basket/` refresh**.
    - Integrates **`django-oscar-api`** (`/api/`) and **`django-oscar-accounts`** (`/dashboard/accounts/`).
    - Forked **`apps/checkout`** replaces Oscar's placeholder payment step with **Sandbox Test Card / UPI (Instant Approval)** and **Store Credit (`oscar_accounts`)**.
@@ -161,7 +162,7 @@ oscar-crewai-concierge/
 │   ├── oscar_store/              # settings, urls, compat shim, concierge_views, seed_warehouses
 │   ├── logistics/                # ShipmentTracking, auto-AWB signal, Shiprocket + seed_shipments
 │   ├── operations/               # PurchaseOrderDraft & EscalationTicket + admin actions
-│   └── templates/oscar/          # base.html, checkout templates, live-sync concierge_widget.html
+│   └── templates/oscar/          # base, wide themed layout, mega-menu/logo/mini-basket, checkout, widget
 ├── concierge_crew/
 │   ├── tools.py                  # 9 CrewAI @tool wrappers + deterministic HITL guardrails
 │   └── crew.py                   # Intent router, context-aware crew, isolated Ops audit runner

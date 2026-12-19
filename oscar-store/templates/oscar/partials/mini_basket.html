@@ -1,0 +1,27 @@
+{% load currency_filters %}
+{% load i18n %}
+
+<div class="basket-mini col-sm-6 text-right d-none d-md-flex align-items-center justify-content-end py-0" style="gap: 10px; margin-top: 0;">
+    <span style="font-size: 13px; color: #4a433e;">
+        <strong style="color: #1c1917;">{% trans "Basket total:" %}</strong>
+        <span style="font-weight: 700; color: #8c2345;">
+            {% if request.basket.is_tax_known %}
+                {{ request.basket.total_incl_tax|currency:request.basket.currency }}
+            {% else %}
+                {{ request.basket.total_excl_tax|currency:request.basket.currency }}
+            {% endif %}
+        </span>
+    </span>
+
+    <div class="btn-group btn-group-sm">
+      <button type="button" class="{% block mini_basket_btn_classes %}btn btn-primary{% endblock %}" onclick="window.location.href='{% url 'basket:summary' %}';">
+        <i class="fas fa-shopping-cart mr-1"></i>{% trans "View basket" %}
+      </button>
+      <button type="button" class="{% block mini_basket_toggle_classes %}btn btn-primary dropdown-toggle dropdown-toggle-split{% endblock %}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        <span class="sr-only">Toggle Dropdown</span>
+      </button>
+      <div class="{% block mini_basket_dropdown_classes %}dropdown-menu dropdown-menu-right{% endblock %}">
+        {% include "oscar/basket/partials/basket_quick.html" %}
+      </div>
+    </div>
+</div>

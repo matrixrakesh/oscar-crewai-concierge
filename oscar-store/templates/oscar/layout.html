@@ -1,0 +1,340 @@
+{% extends "oscar/base.html" %}
+{% load static %}
+
+{% block styles %}
+    <link rel="stylesheet" type="text/css" href="{% static "oscar/css/styles.css" %}" />
+    <style>
+      :root {
+        --oc-ink: #1c1917;
+        --oc-charcoal: #231f20;
+        --oc-charcoal-soft: #3a3432;
+        --oc-plum: #8c2345;
+        --oc-plum-dark: #701a37;
+        --oc-champagne: #d6c5b3;
+        --oc-stone-50: #f4f1ed;
+        --oc-stone-100: #ebe8e4;
+        --oc-stone-200: #dfd9d1;
+        --oc-stone-300: #cfc7bc;
+        --oc-muted: #5c544e;
+      }
+
+      body {
+        background: var(--oc-stone-100);
+        color: var(--oc-charcoal);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      }
+
+      /* Modern wide e-commerce container (eliminates large side gutters) */
+      @media (min-width: 1200px) {
+        .container,
+        header.header.container,
+        .container.page,
+        #top_page.accounts .container {
+          max-width: min(94vw, 1480px) !important;
+          width: 100% !important;
+        }
+      }
+      @media (min-width: 992px) and (max-width: 1199.98px) {
+        .container,
+        header.header.container,
+        .container.page {
+          max-width: 96vw !important;
+        }
+      }
+
+      /* Compact top utility bar */
+      #top_page.accounts {
+        background: var(--oc-ink) !important;
+        border-bottom: 1px solid #302b28 !important;
+        min-height: 32px;
+        padding: 0 12px;
+        font-size: 12px;
+      }
+      #top_page.accounts a,
+      #top_page.accounts .nav-link {
+        color: #e7e2dc !important;
+        padding: 6px 10px;
+        font-weight: 500;
+      }
+      #top_page.accounts a:hover {
+        color: var(--oc-champagne) !important;
+      }
+
+      /* Compact header row (Logo -- View Cart) */
+      header.header {
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+        padding-top: 6px !important;
+        padding-bottom: 0 !important;
+        background: transparent;
+      }
+      header.header > .page_inner {
+        padding: 6px 4px 8px !important;
+        margin: 0 !important;
+        background: transparent;
+        box-shadow: none;
+      }
+      header.header .row.justify-content-between {
+        align-items: center !important;
+        margin: 0;
+      }
+
+      /* Main page shell */
+      .container.page {
+        margin-top: 14px;
+        margin-bottom: 24px;
+      }
+      .container.page > .page_inner {
+        background: #ffffff;
+        border: 1px solid var(--oc-stone-300);
+        border-radius: 10px;
+        padding: 20px 24px;
+        box-shadow: 0 8px 28px rgba(28, 25, 23, 0.08);
+      }
+
+      /* Page headers & typography */
+      .page-header {
+        border-bottom: 1px solid var(--oc-stone-200);
+        padding-bottom: 10px;
+        margin: 0 0 18px;
+      }
+      .page-header h1 {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--oc-charcoal);
+        letter-spacing: -0.01em;
+        margin: 0;
+      }
+      a {
+        color: var(--oc-charcoal);
+      }
+      a:hover {
+        color: var(--oc-plum);
+      }
+
+      /* Primary & secondary buttons */
+      .btn-primary {
+        background: var(--oc-charcoal) !important;
+        border-color: var(--oc-charcoal) !important;
+        color: #ffffff !important;
+        font-weight: 600;
+        border-radius: 6px;
+        letter-spacing: 0.02em;
+        transition: background 0.15s ease, border-color 0.15s ease, transform 0.14s ease;
+      }
+      .btn-primary:hover,
+      .btn-primary:focus {
+        background: var(--oc-plum) !important;
+        border-color: var(--oc-plum) !important;
+        transform: translateY(-1px);
+      }
+      .btn-outline-secondary {
+        border-color: #a89f96 !important;
+        color: var(--oc-charcoal) !important;
+        border-radius: 6px;
+        font-weight: 600;
+      }
+      .btn-outline-secondary:hover {
+        background: var(--oc-stone-200) !important;
+        border-color: var(--oc-charcoal) !important;
+        color: var(--oc-ink) !important;
+      }
+
+      /* Sidebar facets & categories */
+      .side_categories,
+      .sidebar .well,
+      aside.sidebar > div {
+        background: var(--oc-stone-50);
+        border: 1px solid var(--oc-stone-200);
+        border-radius: 8px;
+        padding: 14px 16px;
+        margin-bottom: 16px;
+      }
+      aside.sidebar h4 {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--oc-charcoal);
+        margin-bottom: 10px;
+        border-bottom: 1px solid var(--oc-stone-300);
+        padding-bottom: 6px;
+      }
+      aside.sidebar .nav-list li a {
+        color: #3a3432;
+        font-size: 13.5px;
+        padding: 4px 8px;
+        border-radius: 5px;
+        display: block;
+      }
+      aside.sidebar .nav-list li a:hover {
+        background: var(--oc-stone-200);
+        color: var(--oc-plum);
+        text-decoration: none;
+      }
+
+      /* Product cards */
+      article.product_pod {
+        background: #ffffff;
+        border: 1px solid var(--oc-stone-200);
+        border-radius: 8px;
+        padding: 14px;
+        margin-bottom: 20px;
+        height: calc(100% - 20px);
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      }
+      article.product_pod:hover {
+        transform: translateY(-2px);
+        border-color: var(--oc-plum);
+        box-shadow: 0 12px 26px rgba(28, 25, 23, 0.12);
+      }
+      article.product_pod .image_container {
+        background: var(--oc-stone-50);
+        border-radius: 6px;
+        padding: 10px;
+        margin-bottom: 12px;
+        height: 170px;
+      }
+      article.product_pod h3 {
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.35;
+        margin: 0 0 8px;
+        min-height: 38px;
+      }
+      article.product_pod h3 a {
+        color: var(--oc-charcoal);
+      }
+      article.product_pod h3 a:hover {
+        color: var(--oc-plum);
+        text-decoration: none;
+      }
+      article.product_pod .product_price {
+        margin-top: auto;
+      }
+      article.product_pod .price_color {
+        color: var(--oc-plum) !important;
+        font-size: 16px;
+        font-weight: 700;
+      }
+      article.product_pod .instock {
+        color: #2f6f4e;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      article.product_pod .outofstock {
+        color: #9f1239;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      /* Breadcrumbs, cards, tables & forms */
+      .breadcrumb {
+        background: var(--oc-stone-50);
+        border: 1px solid var(--oc-stone-200);
+        border-radius: 6px;
+        padding: 8px 14px;
+        font-size: 12.5px;
+      }
+      .card {
+        border-color: var(--oc-stone-200);
+        border-radius: 8px;
+      }
+      .form-control {
+        border-color: var(--oc-stone-300);
+        border-radius: 6px;
+      }
+      .form-control:focus {
+        border-color: var(--oc-plum);
+        box-shadow: 0 0 0 3px rgba(140, 35, 69, 0.14);
+      }
+      .alert-info {
+        background: var(--oc-stone-50);
+        border-color: var(--oc-stone-300);
+        color: var(--oc-charcoal);
+        border-radius: 8px;
+      }
+      .table thead th {
+        background: var(--oc-stone-50);
+        color: var(--oc-charcoal);
+        border-bottom: 2px solid var(--oc-stone-300);
+      }
+      .sub-header {
+        border-bottom: 2px solid var(--oc-stone-200);
+        margin-bottom: 14px;
+        padding-bottom: 6px;
+      }
+      .sub-header h2 {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--oc-charcoal);
+      }
+
+      /* Footer */
+      footer.footer {
+        background: var(--oc-ink);
+        color: #e7e2dc;
+        padding: 18px 0;
+        margin-top: 28px;
+        font-size: 13px;
+      }
+      footer.footer a {
+        color: var(--oc-champagne);
+      }
+    </style>
+{% endblock %}
+
+{% block layout %}
+    {% include "oscar/partials/nav_accounts.html" %}
+
+    <header class="header container">
+        <div class="page_inner">
+            <div class="row justify-content-between align-items-center">
+                {% include "oscar/partials/brand.html" %}
+                {% block mini_basket %}{% include "oscar/partials/mini_basket.html" %}{% endblock %}
+            </div>
+        </div>
+        {% block navigation %}
+            {% include "oscar/partials/nav_primary.html" %}
+        {% endblock %}
+    </header>
+
+    {% block content_wrapper %}
+        <div class="container page">
+            <div class="page_inner">
+                {% block breadcrumbs %}{% endblock %}
+                {% block header %}
+                    <div class="page-header">
+                        <h1>{% block headertext %}{% endblock %}</h1>
+                    </div>
+                {% endblock %}
+                {% include "oscar/partials/alert_messages.html" %}
+                {% block subnavigation %}{% endblock %}
+                <div class="content">
+                    {% block subheader %}{% endblock subheader %}
+                    <div id="content_inner">{% block content %}{% endblock %}</div>
+                </div>
+            </div>
+        </div>
+    {% endblock %}
+
+    {% include "oscar/partials/footer.html" %}
+{% endblock %}
+
+{% block scripts %}
+    {{ block.super }}
+    <script src="{% static "oscar/js/bootstrap4/bootstrap.bundle.min.js" %}"></script>
+    <script src="{% static "oscar/js/oscar/ui.js" %}"></script>
+{% endblock %}
+
+{% block extrascripts %}
+    {% include "oscar/partials/extrascripts.html" %}
+    {{ block.super }}
+{% endblock %}
+
+{% block onbodyload %}
+    {{ block.super }}
+    oscar.init();
+{% endblock %}
