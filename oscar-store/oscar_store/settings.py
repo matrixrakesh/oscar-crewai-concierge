@@ -12,7 +12,12 @@ DEBUG = True
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]", "*"]
 
 INSTALLED_APPS = [
-    *oscar.INSTALLED_APPS,
+    *(
+        "apps.checkout.apps.CheckoutConfig"
+        if app == "oscar.apps.checkout.apps.CheckoutConfig"
+        else app
+        for app in oscar.INSTALLED_APPS
+    ),
     "sorl.thumbnail",
     "rest_framework",
     "oscarapi",
@@ -66,6 +71,9 @@ DATABASES = {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": BASE_DIR / "db.sqlite3",
         "ATOMIC_REQUESTS": True,
+        "OPTIONS": {
+            "timeout": 30,
+        },
     }
 }
 

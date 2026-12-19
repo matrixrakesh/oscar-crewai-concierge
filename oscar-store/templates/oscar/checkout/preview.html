@@ -1,0 +1,59 @@
+{% extends "oscar/checkout/checkout.html" %}
+{% load i18n %}
+
+{% block title %}
+    {% trans "Order preview" %} | {{ block.super }}
+{% endblock %}
+
+{% block checkout_nav %}
+    {% include 'oscar/checkout/nav.html' with step=4 %}
+{% endblock %}
+
+{% block checkout_title %}
+    {% trans "Preview order" %}
+{% endblock %}
+
+{% block payment_method %}
+    <div class="col-sm-6">
+        <div class="sub-header">
+            <h2>{% trans "Payment" %}</h2>
+        </div>
+        <div class="card card-body bg-light">
+            {% if selected_payment_method == "store_credit" %}
+                <p><strong>{% trans "Store Credit (oscar_accounts)" %}</strong><br />
+                {% trans "Account:" %} <code>{{ store_credit_code }}</code></p>
+            {% else %}
+                <p><strong>{% trans "Sandbox Gateway (Instant Approval)" %}</strong><br />
+                {% trans "Test Card / UPI:" %} <code>{{ card_last4 }}</code></p>
+            {% endif %}
+            <p class="mb-0">
+                <a href="{% url 'checkout:payment-details' %}">{% trans "Change payment method" %}</a>
+            </p>
+        </div>
+    </div>
+{% endblock payment_method %}
+
+{% block place_order %}
+    <form method="post" action="{% url 'checkout:preview' %}" id="place_order_form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="place_order" />
+
+        <div style="display:none">
+            {% block hiddenforms %}
+                <input type="hidden" name="payment_method" value="{{ selected_payment_method }}" />
+                <input type="hidden" name="store_credit_code" value="{{ store_credit_code }}" />
+                <input type="hidden" name="card_last4" value="{{ card_last4 }}" />
+            {% endblock %}
+        </div>
+
+        <div class="form-group clearfix">
+            <div class="row">
+                <div class="col-sm-4 offset-sm-8">
+                    <button id="place-order" type="submit" class="btn btn-primary btn-lg btn-block" data-loading-text="{% trans 'Submitting...' %}">
+                        {% trans "Place order" %}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+{% endblock place_order %}

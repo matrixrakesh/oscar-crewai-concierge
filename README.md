@@ -36,8 +36,9 @@ flowchart TD
 - Searches the live catalog (`search_oscar_catalog`) and adds in-stock items directly to the shopper's active Oscar basket (`add_item_to_basket`).
 
 ### 2. Storefront Chat Widget, Headless API & Store Credit (`Retention_Specialist`)
-- Floating bottom-right chat widget injected across every storefront page via `templates/oscar/base.html` and `templates/oscar/partials/concierge_widget.html` (vanilla JS/CSS with CSRF protection and live basket counter).
+- Floating bottom-right chat widget injected across every storefront page via `templates/oscar/base.html` and `templates/oscar/partials/concierge_widget.html` (vanilla JS/CSS with CSRF protection and **live AJAX mini-basket / `/basket/` refresh** whenever items are added through chat).
 - Integrates **`django-oscar-api`** (`/api/`) and **`django-oscar-accounts`** (`/dashboard/accounts/`) so agents can create single-use recovery vouchers (`generate_recovery_voucher`) or issue/top up store-credit accounts (`issue_store_credit`).
+- **Sandbox Payment Gateway (`apps/checkout`):** Replaces Oscar's placeholder payment step with pre-filled **Sandbox Test Card / UPI (Instant Approval)** and **Store Credit (`oscar_accounts`)** checkout options, recording real `SourceType` / `Source` payment entries and triggering auto-AWB assignment.
 
 ### 3. Hybrid Shiprocket & Mock Courier OMS (`Support_Specialist`)
 - Dedicated `logistics` app with `ShipmentTracking` (`OneToOneField` to `order.Order`).
@@ -65,18 +66,24 @@ oscar-crewai-concierge/
 ├── oscar-store/
 │   ├── manage.py
 │   ├── seed_sandbox.py           # Idempotent seeder (users, 8 products, range, 3 orders)
+│   ├── apps/
+│   │   └── checkout/             # Forked Oscar checkout app (Sandbox Card/UPI + Store Credit gateway)
 │   ├── oscar_store/
-│   │   ├── settings.py           # Oscar 4.2, Whoosh, DRF, oscar-api, oscar-accounts
+│   │   ├── settings.py           # Oscar 4.2, Whoosh, DRF, oscar-api, oscar-accounts, SQLite WAL timeout
 │   │   ├── urls.py               # /api/, /dashboard/accounts/, /concierge/*
 │   │   ├── compat.py             # Django 6.1 compatibility patch for oscar-accounts 3.0
-│   │   ├── concierge_views.py    # /concierge/chat/ and /concierge/run-stock-audit/
+│   │   ├── concierge_views.py    # /concierge/chat/ and /concierge/run-stock-audit/ (non_atomic_requests)
 │   │   └── management/commands/
 │   │       └── seed_warehouses.py
 │   ├── logistics/                # ShipmentTracking model, auto-AWB signal, Shiprocket service
 │   │   └── management/commands/
 │   │       └── seed_shipments.py
 │   ├── operations/               # PurchaseOrderDraft & EscalationTicket models + admin actions
-│   └── templates/oscar/          # Extended base.html + floating concierge_widget.html
+│   └── templates/oscar/
+│       ├── base.html             # Extended base template injecting the floating widget
+│       ├── checkout/             # payment_details.html & preview.html for Sandbox Gateway
+│       └── partials/
+│           └── concierge_widget.html
 ├── concierge_crew/
 │   ├── __init__.py
 │   ├── tools.py                  # CrewAI @tool wrappers (ORM, Warehouses, AWB, PO, HITL)
@@ -170,11 +177,13 @@ python concierge_crew/crew.py --query "Do you have trail running shoes in US 10 
 
 - **E-Commerce:** Django `6.1`, Django Oscar `4.2`, `django-oscar-api` `3.3`, `django-oscar-accounts` `3.0`
 - **Search & Media:** Django Haystack + Whoosh (`whoosh_index/`), `sorl-thumbnail`
-- **AI Orchestration:** CrewAI `1.15`, LangChain, LiteLLM (Gemini / OpenAI / Ollama)
-- **Database:** SQLite (Local Sandbox) / PostgreSQL (Production Ready)
-- **Compatibility notes:**
+- **AI Orchestration:** CrewAI `1.15` (`crewai[google-genai]`, `google-genai 1.65`), LangChain, LiteLLM (Gemini / OpenAI / Ollama)
+- **Database:** SQLite with WAL mode & `timeout=30` (Local Sandbox) / PostgreSQL (Production Ready)
+- **Compatibility & reliability notes:**
   - `concierge_crew/crew.py` imports `tools.py` (calling `django.setup()`) *before* `crewai` to avoid a `warnings.warn(skip_file_prefixes=...)` patch conflict between CrewAI 1.15 and Django 6.1.
   - `oscar_store/compat.py` guards `oscar_accounts.Account._balance()` before first insert on Django 6.1.
+  - `concierge_chat` and `run_stock_audit_view` use `@transaction.non_atomic_requests` so CrewAI tool worker threads don't hit SQLite write locks against `ATOMIC_REQUESTS: True`.
+  - `apps/checkout/views.py` overrides `generate_order_number()` to avoid order-number collisions with seeded orders (`100001`–`100005`).
 
 ---
 
@@ -182,7 +191,8 @@ python concierge_crew/crew.py --query "Do you have trail running shoes in US 10 
 
 - [x] Django Oscar sandbox setup with sample product catalog & orders
 - [x] Headless REST API (`django-oscar-api`) & Store Credit Wallet (`django-oscar-accounts`)
-- [x] Embedded floating AI Concierge chat widget on Oscar storefront
+- [x] Embedded floating AI Concierge chat widget with live mini-basket refresh
+- [x] Forked Sandbox Payment Gateway checkout (Test Card/UPI & Store Credit)
 - [x] Multi-warehouse regional inventory routing (Ludhiana, Mumbai, Bengaluru hubs)
 - [x] Shiprocket-compatible Courier AWB tracking & reverse pickup automation
 - [x] Automated regional low-stock audit & supplier Purchase Order drafting

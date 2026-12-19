@@ -226,6 +226,47 @@
   const sendBtn = document.getElementById("oscar-concierge-send");
   const basketBar = document.getElementById("oscar-concierge-basket-bar");
   const basketCount = document.getElementById("oscar-concierge-basket-count");
+  let lastBasketLines = null;
+
+  async function refreshBasketUI() {
+    try {
+      const resp = await fetch(window.location.href, {
+        credentials: "same-origin",
+        headers: { "X-Requested-With": "XMLHttpRequest" },
+      });
+      if (!resp.ok) return;
+      const html = await resp.text();
+      const doc = new DOMParser().parseFromString(html, "text/html");
+
+      // Update header mini-basket (total + quick dropdown) without closing chat
+      const newMini = doc.querySelector(".basket-mini");
+      const curMini = document.querySelector(".basket-mini");
+      if (newMini && curMini) {
+        curMini.replaceWith(newMini);
+      }
+
+      // If shopper is viewing /basket/, update the basket contents live too
+      if (window.location.pathname.startsWith("/basket")) {
+        const newContent = doc.querySelector("#content_inner");
+        const curContent = document.querySelector("#content_inner");
+        if (newContent && curContent) {
+          curContent.replaceWith(newContent);
+        }
+      }
+    } catch (_) {
+      // Non-fatal UI sync failure
+    }
+  }
+
+  // Seed initial basket count silently
+  fetch("/concierge/chat/", { credentials: "same-origin" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (d && typeof d.basket_lines === "number") {
+        lastBasketLines = d.basket_lines;
+      }
+    })
+    .catch(() => {});
 
   function getCsrfToken() {
     const field = form.querySelector('[name="csrfmiddlewaretoken"]');
@@ -288,9 +329,15 @@
       }
 
       appendMessage(data.reply || "Done!", "oc-msg-bot");
-      if (typeof data.basket_lines === "number" && data.basket_lines > 0) {
-        basketCount.textContent = "Basket: " + data.basket_lines + " item(s)";
-        basketBar.classList.add("visible");
+      if (typeof data.basket_lines === "number") {
+        if (data.basket_lines > 0) {
+          basketCount.textContent = "Basket: " + data.basket_lines + " item(s)";
+          basketBar.classList.add("visible");
+        }
+        if (lastBasketLines === null || data.basket_lines !== lastBasketLines) {
+          lastBasketLines = data.basket_lines;
+          await refreshBasketUI();
+        }
       }
     } catch (err) {
       typingEl.remove();

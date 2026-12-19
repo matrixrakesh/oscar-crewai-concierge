@@ -6,6 +6,7 @@ import json
 import sys
 from pathlib import Path
 
+from django.db import transaction
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
 
@@ -15,6 +16,7 @@ if str(CONCIERGE_DIR) not in sys.path:
     sys.path.insert(0, str(CONCIERGE_DIR))
 
 
+@transaction.non_atomic_requests
 @require_http_methods(["GET", "POST"])
 def concierge_chat(request):
     from crew import has_llm_credentials, run_concierge
@@ -83,6 +85,7 @@ def concierge_chat(request):
         reset_active_context(tokens)
 
 
+@transaction.non_atomic_requests
 @require_http_methods(["GET", "POST"])
 def run_stock_audit_view(request):
     """On-demand warehouse low-stock audit & PO drafting endpoint for store managers."""

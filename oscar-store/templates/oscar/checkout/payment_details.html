@@ -1,0 +1,142 @@
+{% extends "oscar/checkout/checkout.html" %}
+{% load i18n %}
+
+{% block title %}
+    {% trans "Payment details" %} | {{ block.super }}
+{% endblock %}
+
+{% block checkout_nav %}
+    {% include 'oscar/checkout/nav.html' with step=3 %}
+{% endblock %}
+
+{% block checkout_title %}{% trans "Enter payment details" %}{% endblock %}
+
+{% block order_contents %}{% endblock %}
+{% block shipping_address %}{% endblock %}
+{% block shipping_method %}{% endblock %}
+{% block payment_method %}{% endblock %}
+
+{% block payment_details %}
+    {% block payment_details_content %}
+        <div class="alert alert-info mb-4" role="alert">
+            <strong>{% trans "Sandbox Mode:" %}</strong>
+            {% trans "No real card will be charged. Use the pre-filled test card/UPI or an Oscar Store Credit account to complete your order." %}
+        </div>
+
+        <form method="post" action="{% url 'checkout:preview' %}" id="sandbox_payment_form">
+            {% csrf_token %}
+
+            <div class="card mb-3 border-primary">
+                <div class="card-body">
+                    <div class="form-check mb-2">
+                        <input
+                            class="form-check-input"
+                            type="radio"
+                            name="payment_method"
+                            id="method_sandbox_card"
+                            value="sandbox_card"
+                            {% if selected_payment_method != "store_credit" %}checked{% endif %}
+                        />
+                        <label class="form-check-label font-weight-bold" for="method_sandbox_card">
+                            {% trans "Sandbox Test Card / UPI (Instant Approval)" %}
+                        </label>
+                    </div>
+                    <div class="pl-4 mt-3" id="sandbox-card-fields">
+                        <div class="form-row row">
+                            <div class="form-group col-md-6 mb-2">
+                                <label for="card_number">{% trans "Test Card Number" %}</label>
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="card_number"
+                                    name="card_number"
+                                    value="4242 4242 4242 4242"
+                                />
+                            </div>
+                            <div class="form-group col-md-3 col-6 mb-2">
+                                <label for="card_expiry">{% trans "Expiry" %}</label>
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="card_expiry"
+                                    name="card_expiry"
+                                    value="12/30"
+                                />
+                            </div>
+                            <div class="form-group col-md-3 col-6 mb-2">
+                                <label for="card_cvv">{% trans "CVV" %}</label>
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="card_cvv"
+                                    name="card_cvv"
+                                    value="424"
+                                />
+                            </div>
+                        </div>
+                        <div class="form-group mt-2 mb-0">
+                            <label for="upi_id">{% trans "Or Demo UPI ID (optional)" %}</label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="upi_id"
+                                name="upi_id"
+                                placeholder="demo@upi"
+                            />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="form-check mb-2">
+                        <input
+                            class="form-check-input"
+                            type="radio"
+                            name="payment_method"
+                            id="method_store_credit"
+                            value="store_credit"
+                            {% if selected_payment_method == "store_credit" %}checked{% endif %}
+                        />
+                        <label class="form-check-label font-weight-bold" for="method_store_credit">
+                            {% trans "Store Credit (oscar_accounts)" %}
+                        </label>
+                    </div>
+                    <div class="pl-4 mt-3" id="store-credit-fields">
+                        {% if user_credit_accounts %}
+                            <p class="text-muted small mb-2">
+                                {% trans "Available accounts:" %}
+                                {% for acct in user_credit_accounts %}
+                                    <span class="badge badge-light border mr-1">
+                                        {{ acct.code }} ({{ acct.balance }} {{ order_total.currency }})
+                                    </span>
+                                {% endfor %}
+                            </p>
+                        {% endif %}
+                        <div class="form-group mb-0">
+                            <label for="store_credit_code">{% trans "Store Credit Code" %}</label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="store_credit_code"
+                                name="store_credit_code"
+                                value="{{ store_credit_code }}"
+                                placeholder="SC-XXXXXXXXXX"
+                            />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center">
+                <a href="{% url 'checkout:shipping-method' %}" class="btn btn-outline-secondary">
+                    &larr; {% trans "Back to shipping method" %}
+                </a>
+                <button id="view_preview" type="submit" class="btn btn-primary btn-lg">
+                    {% trans "Continue to Order Preview" %} &rarr;
+                </button>
+            </div>
+        </form>
+    {% endblock payment_details_content %}
+{% endblock payment_details %}
