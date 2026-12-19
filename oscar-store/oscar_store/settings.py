@@ -1,15 +1,24 @@
 """Django settings for the Oscar Autonomous Commerce Crew sandbox."""
 
+import os
 from pathlib import Path
+from urllib.parse import urlparse
 
 import oscar
 from oscar.defaults import *  # noqa: F401, F403
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = "django-insecure-oscar-crewai-local-sandbox-change-in-production"
-DEBUG = True
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]", "*"]
+SECRET_KEY = os.getenv(
+    "DJANGO_SECRET_KEY",
+    "django-insecure-oscar-crewai-local-sandbox-change-in-production",
+)
+DEBUG = os.getenv("DJANGO_DEBUG", "true").strip().lower() in ("1", "true", "yes", "on")
+ALLOWED_HOSTS = [
+    h.strip()
+    for h in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1],*").split(",")
+    if h.strip()
+]
 
 INSTALLED_APPS = [
     *(
@@ -66,16 +75,47 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "oscar_store.wsgi.application"
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-        "ATOMIC_REQUESTS": True,
-        "OPTIONS": {
-            "timeout": 30,
-        },
+_database_url = os.getenv("DATABASE_URL", "").strip()
+if _database_url.startswith(("postgres://", "postgresql://")):
+    _parsed_db = urlparse(_database_url)
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": _parsed_db.path.lstrip("/") or "oscar",
+            "USER": _parsed_db.username or "oscar",
+            "PASSWORD": _parsed_db.password or "oscar",
+            "HOST": _parsed_db.hostname or "db",
+            "PORT": str(_parsed_db.port or 5432),
+            "ATOMIC_REQUESTS": True,
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+            "ATOMIC_REQUESTS": True,
+            "OPTIONS": {
+                "timeout": 30,
+            },
+        }
+    }
+
+_redis_url = os.getenv("REDIS_URL", "").strip()
+if _redis_url:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": _redis_url,
+        }
+    }
+else:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "oscar-concierge-local-cache",
+        }
+    }
 
 AUTHENTICATION_BACKENDS = (
     "oscar.apps.customer.auth_backends.EmailBackend",

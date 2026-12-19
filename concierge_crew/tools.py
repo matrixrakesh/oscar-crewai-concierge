@@ -46,7 +46,6 @@ from oscar.apps.voucher.models import Voucher
 from oscar_accounts import facade as accounts_facade
 from oscar_accounts import names as account_names
 from oscar_accounts.models import Account, AccountType
-from oscar_accounts.setup import create_default_accounts
 
 User = get_user_model()
 

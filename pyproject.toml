@@ -1,0 +1,19 @@
+[project]
+name = "oscar-crewai-concierge"
+version = "0.1.0"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "oscar_store.settings"
+pythonpath = ["oscar-store", "concierge_crew", "."]
+testpaths = ["tests"]
+addopts = "-q --tb=short"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+exclude = ["venv", "oscar-store/*/migrations/*", "oscar-store/media", "oscar-store/whoosh_index"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E402", "E501", "F403", "F405"]
